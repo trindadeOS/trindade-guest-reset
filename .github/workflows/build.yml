@@ -1,0 +1,45 @@
+name: Build TrindadeGuestReset
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "TrindadeGuestReset.m"
+      - "Makefile"
+      - "control"
+      - "TrindadeGuestReset.plist"
+      - ".github/workflows/build.yml"
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos
+        shell: bash
+        run: |
+          set -euxo pipefail
+          brew install ldid make
+          sudo git clone --recursive https://github.com/theos/theos.git /opt/theos
+          sudo chown -R "$USER" /opt/theos
+          echo "THEOS=/opt/theos" >> "$GITHUB_ENV"
+
+      - name: Build dylib (rootless/iphone)
+        shell: bash
+        run: |
+          set -euxo pipefail
+          export THEOS=/opt/theos
+          make clean package FINALPACKAGE=1 || make clean all
+          mkdir -p dist
+          # pacote .deb (se gerou)
+          find packages -name '*.deb' -exec cp {} dist/ \; || true
+          # dylib solta
+          find .theos/obj -name '*.dylib' -exec cp {} dist/ \; || true
+          ls -la dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TrindadeGuestReset-build
+          path: dist/*

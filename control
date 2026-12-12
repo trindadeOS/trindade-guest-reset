@@ -1,0 +1,9 @@
+Package: com.trindadeios.guestreset
+Name: TrindadeIOS Guest Reset
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Botão flutuante + função de reset de conta convidado para Free Fire (TrindadeIOS)
+Maintainer: TrindadeIOS
+Author: TrindadeIOS
+Section: Tweaks
+Depends: mobilesubstrate
