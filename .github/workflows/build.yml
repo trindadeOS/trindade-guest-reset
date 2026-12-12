@@ -20,18 +20,14 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          export HOMEBREW_NO_AUTO_UPDATE=1
-          export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
-          export HOMEBREW_NO_INSTALL_UPGRADE=1
-          brew install ldid || true
-          if ! command -v ldid >/dev/null 2>&1; then
-            LDID_BIN="$(brew --prefix ldid 2>/dev/null)/bin/ldid"
-            if [ ! -x "$LDID_BIN" ]; then
-              LDID_BIN="$(find "$(brew --cellar ldid 2>/dev/null)" -type f -name ldid -perm -0755 2>/dev/null | head -n1 || true)"
-            fi
-            test -x "$LDID_BIN"
-            sudo ln -sf "$LDID_BIN" /usr/local/bin/ldid
-          fi
+          ARCH="$(uname -m)"
+          case "$ARCH" in
+            arm64)  LDID_ASSET="ldid_macosx_arm64" ;;
+            x86_64) LDID_ASSET="ldid_macosx_x86_64" ;;
+            *) echo "unsupported arch: $ARCH"; exit 1 ;;
+          esac
+          curl -fsSL "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/${LDID_ASSET}" -o /tmp/ldid
+          sudo install -m 0755 /tmp/ldid /usr/local/bin/ldid
           command -v ldid
           ldid -V || true
           sudo git clone --depth=1 --recursive https://github.com/theos/theos.git /opt/theos
@@ -57,10 +53,12 @@ jobs:
           make -j4
           mkdir -p dist
           find .theos/obj -name '*.dylib' -not -path '*/.theos/obj/debug/*' -exec cp {} dist/ \; || true
-          find .theos/obj -name '*.dylib' -exec cp {} dist/ \; || true
+          if [ -z "$(ls -A dist 2>/dev/null)" ]; then
+            find .theos/obj -name '*.dylib' -exec cp {} dist/ \; || true
+          fi
           echo "=== dist ==="
           ls -la dist
-          test -n "$(ls -A dist)" 
+          test -n "$(ls -A dist)"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
