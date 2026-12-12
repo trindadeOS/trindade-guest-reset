@@ -52,10 +52,12 @@ jobs:
         run: |
           set -euxo pipefail
           export THEOS=/opt/theos
-          make clean all FINALPACKAGE=1
+          export THEOS_PACKAGE_SCHEME=
+          make clean
+          make -j4
           mkdir -p dist
+          find .theos/obj -name '*.dylib' -not -path '*/.theos/obj/debug/*' -exec cp {} dist/ \; || true
           find .theos/obj -name '*.dylib' -exec cp {} dist/ \; || true
-          find packages -name '*.deb' -exec cp {} dist/ \; || true
           echo "=== dist ==="
           ls -la dist
           test -n "$(ls -A dist)" 

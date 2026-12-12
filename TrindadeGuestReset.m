@@ -173,17 +173,16 @@ static void TrindadeWipeGuestDefaults(void) {
 
 static void TrindadeWipeCookiesAndCredentials(void) {
     NSHTTPCookieStorage *jar = [NSHTTPCookieStorage sharedHTTPCookieStorage];
-    for (NSHTTPCookie *c in [jar cookies]) {
+    for (NSHTTPCookie *c in [[jar cookies] copy]) {
         [jar deleteCookie:c];
     }
-    [[NSURLCredentialStorage sharedCredentialStorage] removeObserver:(id)jar]; // no-op safety; just ensure iteration done
-    // limpar credenciais
-    NSDictionary *allCreds = [[NSURLCredentialStorage sharedCredentialStorage] allCredentials];
+    NSURLCredentialStorage *credStore = [NSURLCredentialStorage sharedCredentialStorage];
+    NSDictionary *allCreds = [credStore allCredentials];
     for (NSURLProtectionSpace *space in allCreds) {
         NSDictionary *map = allCreds[space];
-        for (NSString *user in map) {
+        for (NSString *user in [map allKeys]) {
             NSURLCredential *cred = map[user];
-            [[NSURLCredentialStorage sharedCredentialStorage] removeCredential:cred forProtectionSpace:space];
+            if (cred) [credStore removeCredential:cred forProtectionSpace:space];
         }
     }
     NSLog(@"%@ cookies/credentials wiped", kTrindadeTag);
