@@ -22,8 +22,18 @@ jobs:
           set -euxo pipefail
           export HOMEBREW_NO_AUTO_UPDATE=1
           export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+          export HOMEBREW_NO_INSTALL_UPGRADE=1
           brew install ldid || true
+          if ! command -v ldid >/dev/null 2>&1; then
+            LDID_BIN="$(brew --prefix ldid 2>/dev/null)/bin/ldid"
+            if [ ! -x "$LDID_BIN" ]; then
+              LDID_BIN="$(find "$(brew --cellar ldid 2>/dev/null)" -type f -name ldid -perm -0755 2>/dev/null | head -n1 || true)"
+            fi
+            test -x "$LDID_BIN"
+            sudo ln -sf "$LDID_BIN" /usr/local/bin/ldid
+          fi
           command -v ldid
+          ldid -V || true
           sudo git clone --depth=1 --recursive https://github.com/theos/theos.git /opt/theos
           sudo chown -R "$USER" /opt/theos
           echo "THEOS=/opt/theos" >> "$GITHUB_ENV"
