@@ -25,18 +25,27 @@ jobs:
           sudo chown -R "$USER" /opt/theos
           echo "THEOS=/opt/theos" >> "$GITHUB_ENV"
 
-      - name: Build dylib (rootless/iphone)
+      - name: Install iOS SDK
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /opt/theos/sdks
+          curl -fsSL -o /tmp/ios-sdk.tar.xz https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz
+          tar -xf /tmp/ios-sdk.tar.xz -C /opt/theos/sdks
+          ls -la /opt/theos/sdks
+
+      - name: Build dylib
         shell: bash
         run: |
           set -euxo pipefail
           export THEOS=/opt/theos
-          make clean package FINALPACKAGE=1 || make clean all
+          make clean all FINALPACKAGE=1
           mkdir -p dist
-          # pacote .deb (se gerou)
-          find packages -name '*.deb' -exec cp {} dist/ \; || true
-          # dylib solta
           find .theos/obj -name '*.dylib' -exec cp {} dist/ \; || true
+          find packages -name '*.deb' -exec cp {} dist/ \; || true
+          echo "=== dist ==="
           ls -la dist
+          test -n "$(ls -A dist)" 
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
