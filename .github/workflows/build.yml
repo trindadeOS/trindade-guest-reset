@@ -20,8 +20,11 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          brew install ldid make
-          sudo git clone --recursive https://github.com/theos/theos.git /opt/theos
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+          brew install ldid || true
+          command -v ldid
+          sudo git clone --depth=1 --recursive https://github.com/theos/theos.git /opt/theos
           sudo chown -R "$USER" /opt/theos
           echo "THEOS=/opt/theos" >> "$GITHUB_ENV"
 
