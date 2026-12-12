@@ -10,7 +10,6 @@
 #import <Security/Security.h>
 
 static NSString * const kTrindadeTag = @"[TrindadeIOS][GuestReset]";
-static UIWindow *trindadeButtonWindow(void);
 static void trindadeShowPanel(void);
 
 #pragma mark - Keychain wipe (app scope)
